@@ -154,6 +154,13 @@ def inject_custom_css() -> None:
             section[data-testid="stSidebar"] hr {
                 border-color: #1e293b;
             }
+            section[data-testid="stSidebar"] code {
+                background: #0f172a !important;
+                color: #5eead4 !important;
+                padding: 0.12rem 0.35rem;
+                border-radius: 5px;
+                font-size: 0.74rem;
+            }
             /* Hero banner */
             .hero-banner {
                 background: linear-gradient(135deg, #0f172a 0%, #134e4a 65%, #0f766e 100%);
@@ -866,6 +873,7 @@ with tab_score:
             v_cls, b_cls, accent = "verdict-t3", "badge-t3", "#d97706"
 
         gauge_svg = build_gauge_svg(float(result["blended_score"]), accent)
+        expected_value = float(result["deal_value"]) * (float(result["blended_score"]) / 100.0)
 
         st.markdown(
             html_block(
@@ -878,8 +886,11 @@ with tab_score:
                     <p class="verdict-playbook">{result['playbook']}</p>
                   </div>
                   <div class="verdict-deal">
-                    <div class="verdict-deal-label">Est. Deal Value</div>
-                    <div class="verdict-deal-val">${result['deal_value']:,.0f}</div>
+                    <div class="verdict-deal-label">Expected Value (EV)</div>
+                    <div class="verdict-deal-val">${expected_value:,.0f}</div>
+                    <div style="font-size:0.74rem;color:#64748b;margin-top:0.2rem;font-weight:600;">
+                      Potential deal: ${result['deal_value']:,.0f}
+                    </div>
                   </div>
                 </div>
                 """
