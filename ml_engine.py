@@ -23,7 +23,7 @@ FEATURE_COLS = [
 
 
 def generate_leads_dataset(n_samples: int = 800, seed: int = 42) -> pd.DataFrame:
-    """Generate deterministic 800-row B2B lead dataset directly in code (no CSV file needed)."""
+    """Generate deterministic B2B lead dataset directly in code (no CSV file needed)."""
     rng = np.random.default_rng(seed)
 
     company_size = rng.integers(5, 301, size=n_samples)
@@ -69,10 +69,14 @@ def generate_leads_dataset(n_samples: int = 800, seed: int = 42) -> pd.DataFrame
     return df
 
 
-def build_pipeline(df: pd.DataFrame | None = None) -> dict:
+def build_pipeline(
+    df: pd.DataFrame | None = None,
+    n_samples: int = 800,
+    seed: int = 42,
+) -> dict:
     """Split 80/20 stratified, fit StandardScaler, and train all ML models."""
     if df is None:
-        df = generate_leads_dataset(n_samples=800, seed=42)
+        df = generate_leads_dataset(n_samples=n_samples, seed=seed)
     else:
         df = df.copy().reset_index(drop=True)
 

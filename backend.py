@@ -1,3 +1,6 @@
+import os
+
+from dotenv import load_dotenv
 from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
@@ -5,7 +8,18 @@ from pydantic import BaseModel, Field
 
 from ml_engine import FEATURE_COLS, build_pipeline, learn_from_lead, score_lead
 
-STATE = build_pipeline()
+load_dotenv()
+
+API_HOST = os.getenv("API_HOST", "127.0.0.1")
+API_PORT = int(os.getenv("API_PORT", "8000"))
+ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
+INITIAL_DATASET_ROWS = int(os.getenv("INITIAL_DATASET_ROWS", "800"))
+DATASET_SEED = int(os.getenv("DATASET_SEED", "42"))
+
+raw_origins = os.getenv("CORS_ORIGINS", "*")
+CORS_ORIGINS = [origin.strip() for origin in raw_origins.split(",") if origin.strip()] or ["*"]
+
+STATE = build_pipeline(n_samples=INITIAL_DATASET_ROWS, seed=DATASET_SEED)
 
 app = FastAPI(
     title="Smart Lead & Outreach Priority Scorer API",
@@ -14,7 +28,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -47,7 +61,9 @@ def health_check():
     return {
         "status": "ok",
         "service": "Smart Lead & Outreach Priority Scorer API",
+        "environment": ENVIRONMENT,
         "dataset_rows": int(len(STATE["df"])),
+        "initial_rows": INITIAL_DATASET_ROWS,
     }
 
 
@@ -72,7 +88,7 @@ def teach_agent(record: LearnLeadInput):
 @app.post("/reset")
 def reset_agent():
     global STATE
-    STATE = build_pipeline()
+    STATE = build_pipeline(n_samples=INITIAL_DATASET_ROWS, seed=DATASET_SEED)
     return {
         "status": "reset",
         "total_rows": int(len(STATE["df"])),
@@ -116,4 +132,15 @@ def download_dataset_csv():
         content=csv_bytes,
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=leads.csv"},
+    )
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(
+        "backend:app",
+        host=API_HOST,
+        port=API_PORT,
+        reload=(ENVIRONMENT == "development"),
     )
