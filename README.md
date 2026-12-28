@@ -42,6 +42,10 @@ pytest
 ```bash
 docker build -t lead-scoring-app .
 docker run -p 8000:8000 lead-scoring-app
+docker ps               # show running container
+docker stop lead-app    # stop it cleanly
+docker start lead-app   # start it again instantly (no rebuild needed!)
+docker rm -f lead-app   # remove container if you want to recreate it
 ```
 
 ## Environment Variables
